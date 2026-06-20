@@ -5,6 +5,22 @@ import * as dotenv from "dotenv";
 
 dotenv.config();
 
+const networks: HardhatUserConfig["networks"] = {
+  hardhatMainnet: {
+    type: "edr-simulated",
+    chainType: "l1",
+  },
+};
+
+if (process.env.SEPOLIA_RPC_URL) {
+  networks.sepolia = {
+    type: "http",
+    chainType: "l1",
+    url: process.env.SEPOLIA_RPC_URL,
+    accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
+  };
+}
+
 const config: HardhatUserConfig = {
   plugins: [hardhatToolboxMochaEthersPlugin, hardhatVerify],
   verify: {
@@ -21,24 +37,7 @@ const config: HardhatUserConfig = {
       },
     },
   },
-  networks: {
-    hardhatMainnet: {
-      type: "edr-simulated",
-      chainType: "l1",
-    },
-    hardhatOp: {
-      type: "edr-simulated",
-      chainType: "op",
-    },
-    sepolia: {
-      type: "http",
-      chainType: "l1",
-      url: process.env.SEPOLIA_RPC_URL || "",
-      accounts: process.env.PRIVATE_KEY
-        ? [process.env.PRIVATE_KEY]
-        : [],
-    },
-  },
+  networks,
 };
 
 export default config;

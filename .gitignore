@@ -1,0 +1,9 @@
+example/
+deployment/.env
+deployment/node_modules/
+deployment/artifacts/
+deployment/cache/
+deployment/typechain-types/
+deployment/types/
+.home/
+.npm-cache/

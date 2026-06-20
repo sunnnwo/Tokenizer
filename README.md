@@ -1,177 +1,65 @@
-# Create Your Own ERC-20 Token (2025) [Block Explorer - YouTube tutorial]
+# SunWoo42 (SW42) — Tokenizer Project
 
-Simple ERC-20 (fixed supply + Permit) using Hardhat + TypeScript.
+ERC-20 token built for the 42 school Tokenizer project.
 
-## 1) Prerequisites
+**Network:** Ethereum Sepolia testnet  
+**Contract address:** `0x138Df6FDA72204E6D364E8A4ED155D5ab96119cc`  
+**Explorer:** [Blockscout](https://eth-sepolia.blockscout.com/address/0x138Df6FDA72204E6D364E8A4ED155D5ab96119cc)
 
-- **Node 22 LTS** (recommend [nvm-windows](https://github.com/coreybutler/nvm-windows))
+---
 
-```powershell
-nvm install 22
-nvm use 22
-node -v
-npm -v
-````
+## Repository Structure
 
-* **Git** and **VS Code** (recommended)
-
-## 2) Clone the starter repo
-
-```bash
-git clone https://github.com/jspruance/erc20-token-2025.git
-cd erc20-token
+```
+.
+├── README.md             # this file
+├── code/
+│   └── contracts/
+│       └── SunWoo42.sol  # ERC-20 token contract
+├── deployment/
+│   ├── contracts/
+│   │   └── SunWoo42.sol  # Hardhat compilation source
+│   ├── hardhat.config.ts # Hardhat configuration (Sepolia network, Etherscan verify)
+│   ├── scripts/
+│   │   └── deploy.ts     # deployment script
+│   ├── test/
+│   │   └── SunWoo42.ts   # unit tests
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── .env.example      # environment variable template
+└── documentation/
+    └── WHITEPAPER.md     # token documentation and whitepaper
 ```
 
-> If you’re following the video, this repo contains a `token_complete/` folder you’ll copy files from later.
+---
 
-## 3) Initialize Hardhat
+## Choices and Rationale
 
-```bash
-cd token_build
-npx hardhat --init
-```
+### Blockchain: Ethereum (Sepolia testnet)
+Ethereum is the most widely adopted smart-contract platform with the largest ecosystem of wallets, DEXes, and tooling. Sepolia is the current canonical Ethereum testnet, replacing Goerli, and is supported by all major node providers (Alchemy, Infura).
 
-## 4) Go through the Hardhat prompts
+### Standard: ERC-20 + EIP-2612 (Permit)
+ERC-20 is the universal fungible token standard — every wallet and DEX supports it out of the box. EIP-2612 (Permit) extends it to allow gasless approvals via off-chain signatures, which is now the industry best practice for DeFi integrations.
 
-* Choose **TypeScript** template
-* Choose **Ethers / TypeScript** tooling (if asked)
-* **Yes** to install recommended dependencies
+### Toolchain: Hardhat (TypeScript)
+Hardhat offers a TypeScript-first developer experience, fast local testing via an in-process EVM, and a built-in Etherscan verification plugin. It is the most actively maintained Ethereum development framework.
 
-## 5) Install app dependencies
+### Library: OpenZeppelin Contracts
+OpenZeppelin provides audited, production-grade ERC-20 implementations. Using their contracts minimizes the custom code surface and reduces security risk compared to writing the standard from scratch.
 
-```bash
-npm install @openzeppelin/contracts
-npm install dotenv
-```
+### Token Design: Fixed Supply, No Owner
+The entire supply (1,000,000 SW42) is minted to the deployer at construction time. No `mint` function exists after deployment, and no owner role is retained. This makes the token fully trustless and censorship-resistant once deployed.
 
-## 6) Create `.env` (project root)
+---
 
-```dotenv
-SEPOLIA_RPC_URL=
-PRIVATE_KEY=
-ETHERSCAN_API_KEY=
-```
-
-**Notes**
-
-* Use a **throwaway dev wallet** (testnet only).
-* Keep the `0x` prefix on `PRIVATE_KEY`.
-* Never commit `.env` (Hardhat template usually git-ignores it—double-check).
-
-## 7) Copy in the example files (from `token_complete/`)
-
-Copy these into your Hardhat project:
-
-* `contracts/MyToken.sol`
-* `test/MyToken.ts`
-* `scripts/deploy.ts`
-* `hardhat.config.ts` (replace your generated one)
-
-Replace 'MyToken' and 'MTK' with your token name and ticker symbol.
-
-## 8) Run tests
+## Quick Start
 
 ```bash
-npx hardhat test
-```
-
-> You don’t need to compile first—`hardhat test` compiles automatically.
-> (Optional: `npx hardhat compile` to check build only.)
-
-## 9) Deploy (Sepolia)
-
-```bash
+cd deployment
+npm install
+cp .env.example .env        # add SEPOLIA_RPC_URL, PRIVATE_KEY, ETHERSCAN_API_KEY
+npx hardhat test            # run unit tests
 npx hardhat run scripts/deploy.ts --network sepolia
 ```
 
-Copy the deployed address from the console output.
-
-## 10) Verify on Etherscan (optional)
-
-```bash
-# Pass the exact constructor arg (1,000,000 * 10^18 in this example)
-npx hardhat verify --network sepolia <DEPLOYED_ADDRESS> 1000000000000000000000000
-```
-
-## What you get
-
-* **`MyToken.sol`**: ERC-20 with **fixed supply** + **ERC20Permit** (EIP-2612).
-* **Test**: Verifies the deployer receives the entire initial supply.
-* **Deploy script**: Ethers v6 style (`waitForDeployment`, `getAddress`).
-
-## Troubleshooting
-
-* **`INSUFFICIENT_FUNDS` on deploy** → get Sepolia ETH from a faucet.
-* **No account provided / bad key** → ensure `PRIVATE_KEY` in `.env` includes the `0x` prefix.
-* **RPC errors** → verify `SEPOLIA_RPC_URL` is a valid HTTPS endpoint (Alchemy/Infura/etc.) and that Sepolia is enabled in your provider project.
-* **Verify fails** → constructor arg must match *exactly*; ensure Solidity version & optimizer settings in `hardhat.config.ts` match your contract. Try again after \~30–60s.
-
-## Optional npm scripts
-
-Add to **package.json**:
-
-```json
-{
-  "scripts": {
-    "build": "hardhat compile",
-    "test": "hardhat test",
-    "deploy:sepolia": "hardhat run scripts/deploy.ts --network sepolia",
-    "verify:sepolia": "hardhat verify --network sepolia"
-  }
-}
-```
-
-Usage:
-
-```bash
-npm run deploy:sepolia
-npm run verify:sepolia -- <DEPLOYED_ADDRESS> 1000000000000000000000000
-```
-
-## 🚀 Production Deployment
-
-Once you’re comfortable on Sepolia, you can deploy to **Ethereum mainnet** (or another L1/L2).
-
-### 1) Fund your deployer wallet
-
-* Ensure enough ETH for gas.
-
-### 2) Update `.env`
-
-```dotenv
-MAINNET_RPC_URL=https://mainnet.infura.io/v3/YOUR_KEY   # or Alchemy/QuickNode
-PRIVATE_KEY=0xYOUR_MAINNET_PRIVATE_KEY
-ETHERSCAN_API_KEY=YOUR_ETHERSCAN_KEY
-```
-
-### 3) Add network to `hardhat.config.ts`
-
-```ts
-networks: {
-  sepolia: { /* ... */ },
-  mainnet: {
-    url: process.env.MAINNET_RPC_URL || "",
-    chainId: 1,
-    accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
-  },
-},
-```
-
-### 4) Deploy to mainnet
-
-```bash
-npx hardhat run scripts/deploy.ts --network mainnet
-```
-
-### 5) Verify on Etherscan
-
-```bash
-npx hardhat verify --network mainnet <DEPLOYED_ADDRESS> 1000000000000000000000000
-```
-
-**Production tips**
-
-* Triple-check constructor args; supply/config are immutable once live.
-* Gas can spike—deploy during low-fee windows.
-* Consider a **security review** if this token will hold value.
-* Everything on mainnet is permanent and public.
+See [`documentation/WHITEPAPER.md`](documentation/WHITEPAPER.md) for full details.
